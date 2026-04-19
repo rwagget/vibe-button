@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Background</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+    }
+
+    body {
+      background: #0a0a14;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .glow-top-right {
+      position: absolute;
+      top: -20%;
+      right: -15%;
+      width: 75vw;
+      height: 75vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(100, 55, 210, 0.5) 0%, rgba(80, 40, 170, 0.2) 45%, transparent 70%);
+      filter: blur(70px);
+    }
+
+    .glow-bottom-left {
+      position: absolute;
+      bottom: -20%;
+      left: -15%;
+      width: 75vw;
+      height: 75vw;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(90, 45, 190, 0.45) 0%, rgba(70, 35, 150, 0.18) 45%, transparent 70%);
+      filter: blur(70px);
+    }
+
+    .center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-outer:hover .btn-wrap .glow-ring {
+      opacity: 1;
+    }
+
+    .btn-outer {
+      position: relative;
+      border-radius: 999px;
+    }
+
+    .btn-outer .glow-bloom {
+      position: absolute;
+      inset: -8px;
+      border-radius: 999px;
+      background: conic-gradient(from 0deg, #7c3aed, #a78bfa, #c084fc, #fbbf24, #fde68a, #f59e0b, #7c3aed);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 0;
+      filter: blur(12px);
+      pointer-events: none;
+    }
+
+    .btn-outer:hover .glow-bloom {
+      opacity: 0.2;
+    }
+
+    .btn-wrap {
+      position: relative;
+      border-radius: 999px;
+      padding: 1px;
+      background: rgba(255,255,255,0.02);
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .btn-wrap .glow-ring {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 300%;
+      aspect-ratio: 1;
+      background: conic-gradient(from 0deg, #7c3aed, #a78bfa, #c084fc, #fbbf24, #fde68a, #f59e0b, #7c3aed);
+      border-radius: 50%;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      transform: translate(-50%, -50%) rotate(0deg);
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    .btn-outer:hover .btn-wrap .glow-ring {
+      opacity: 1;
+    }
+
+    .glass-btn .inner-glow {
+      position: absolute;
+      inset: -20%;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #7c3aed, #a78bfa, #c084fc, #fbbf24, #fde68a, #f59e0b, #7c3aed);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      z-index: 0;
+      filter: blur(18px);
+      pointer-events: none;
+    }
+
+    .btn-outer:hover .glass-btn .inner-glow {
+      opacity: 0.12;
+    }
+
+    .glass-btn span {
+      position: relative;
+      z-index: 1;
+    }
+
+    .glass-btn {
+      font-family: 'Inter', system-ui, sans-serif;
+      font-size: 15px;
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      color: rgba(255, 255, 255, 0.8);
+      padding: 18px 60px;
+      border-radius: 999px;
+      border: none;
+      background: #0a0a14;
+      cursor: pointer;
+      outline: none;
+      display: block;
+      width: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.022;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="glow-top-right"></div>
+  <div class="glow-bottom-left"></div>
+  <div class="center">
+    <div class="btn-outer">
+      <div class="glow-bloom"></div>
+      <div class="btn-wrap">
+        <div class="glow-ring"></div>
+        <button class="glass-btn"><div class="inner-glow"></div><span>BUTTON</span></button>
+      </div>
+    </div>
+  </div>
+  <canvas id="noise"></canvas>
+
+  <script>
+    const canvas = document.getElementById('noise');
+    const ctx = canvas.getContext('2d');
+
+    function resize() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+      drawNoise();
+    }
+
+    function drawNoise() {
+      const w = canvas.width;
+      const h = canvas.height;
+      const imageData = ctx.createImageData(w, h);
+      const data = imageData.data;
+      for (let i = 0; i < data.length; i += 4) {
+        const v = Math.random() * 255;
+        data[i] = v;
+        data[i+1] = v;
+        data[i+2] = v;
+        data[i+3] = 255;
+      }
+      ctx.putImageData(imageData, 0, 0);
+    }
+
+    resize();
+    window.addEventListener('resize', resize);
+
+    const outer = document.querySelector('.btn-outer');
+    const bloom = document.querySelector('.glow-bloom');
+    const ring  = document.querySelector('.glow-ring');
+    const inner = document.querySelector('.inner-glow');
+    let angle = 0;
+    let raf = null;
+    const colors = '#7c3aed, #a78bfa, #c084fc, #fbbf24, #fde68a, #f59e0b, #7c3aed';
+
+    function rotateBorder() {
+      angle = (angle + 1.4) % 360;
+      const grad = `conic-gradient(from ${angle}deg, ${colors})`;
+      bloom.style.background = grad;
+      ring.style.background  = grad;
+      inner.style.background = grad;
+      raf = requestAnimationFrame(rotateBorder);
+    }
+
+    outer.addEventListener('mouseenter', () => {
+      if (!raf) rotateBorder();
+    });
+    outer.addEventListener('mouseleave', () => {
+      cancelAnimationFrame(raf);
+      raf = null;
+    });
+  </script>
+</body>
+</html>
